@@ -28,9 +28,12 @@ extraResources:
 win:
   target:
     - nsis
+  icon: build/icon.ico
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
+  installerIcon: build/installerIcon.ico
+  uninstallerIcon: build/installerIcon.ico
 mac:
   target:
     - dmg

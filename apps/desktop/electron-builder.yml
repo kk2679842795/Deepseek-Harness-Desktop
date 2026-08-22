@@ -1,0 +1,41 @@
+# electron-builder configuration (https://www.electron.build).
+#
+# The shell itself packs into asar; the assembled sidecar payload (Node
+# runtime + the dsh CLI's production closure) rides in extraResources,
+# outside asar — native `.node` addons and child-process paths do not work
+# through the asar virtual filesystem. Assemble the payload first:
+#   pnpm run assemble:desktop-sidecar
+# then build installers with:
+#   pnpm --filter @deepseek-ai/dsh-desktop run dist
+#
+# Targets are declared per platform (win: nsis, mac: dmg, linux: AppImage+deb).
+# Architecture is not set here: the per-platform schema only accepts a single
+# `defaultArch` string, so multi-arch builds pass `--x64 --arm64` on the CLI.
+# The sidecar payload carries host-arch native modules (node-pty, landlock),
+# so each platform/arch installer must be assembled and built on a matching
+# host: run `pnpm run assemble:desktop-sidecar` then `dist` on that system/arch.
+appId: com.deepseek.harness
+productName: DeepSeek Harness
+directories:
+  output: release
+files:
+  - lib/**
+extraResources:
+  - from: .sidecar
+    to: sidecar
+    filter:
+      - "**/*"
+win:
+  target:
+    - nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+mac:
+  target:
+    - dmg
+  category: public.app-category.developer-tools
+linux:
+  target:
+    - AppImage
+    - deb

@@ -19,6 +19,10 @@ packages:
   # Deploy root of the single-exe build: a pure dependency manifest whose
   # closure is what the exe bundles and what the Python runtime distributes.
   - python/sdk-runtime
+  # Deploy root of the desktop sidecar payload: the web-profile runtime closure
+  # (dsh CLI plus every vendored peer the profile loads) that pnpm deploy
+  # materializes into apps/desktop/.sidecar/app for electron-builder.
+  - apps/desktop/sidecar-runtime
 
 # Vendored framework packages keep their upstream semver ranges, while local
 # builds must resolve those matching names to this workspace's pinned sources.
@@ -40,6 +44,9 @@ peerDependencyRules:
 allowBuilds:
   esbuild: true
   lefthook: true
+  # Electron's install script downloads the platform binary the desktop shell
+  # executes; without it apps/desktop cannot run or package.
+  electron: true
   # Cross-platform boundary for the persistent PTY backend, including ConPTY on Windows.
   node-pty: true
   # Pulled in by @earendil-works/pi-ai (optional LLM API backend). pnpm lists
@@ -53,6 +60,10 @@ allowBuilds:
   # The Python runtime deploy includes the reviewed workspace postinstall that
   # restores the executable bit on node-pty's macOS spawn helper.
   '@deepseek-ai/dsh-subprocess-local@file:packages/subprocess/subprocess-local': true
+  # Pulled in by electron-builder for the Squirrel.Windows target we never
+  # build (the desktop app ships NSIS); its script downloads .NET packaging
+  # tooling we do not need, so we deny it — install still succeeds.
+  electron-winstaller: false
 
 minimumReleaseAgeExclude:
   # Fresh pi-ai releases carry the model catalog updates that are the whole
@@ -67,6 +78,9 @@ minimumReleaseAgeExclude:
   - node-addon-require-builtin-win32-ia32-msvc@0.1.4
   - node-addon-require-builtin-win32-x64-msvc@0.1.4
   - node-addon-require-builtin@0.1.4
+  # The desktop shell tracks current Electron; the release-age wait would
+  # defeat tracking it.
+  - electron@43.4.1
 
 patchedDependencies:
   node-pty@1.1.0: patches/node-pty@1.1.0.patch

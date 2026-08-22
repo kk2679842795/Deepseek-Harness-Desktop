@@ -56,6 +56,9 @@ const appPackageFiles: Readonly<Record<string, readonly string[]>> = {
   // The Web build emits sourcemaps for browser debugging; publishing them is
   // what the payload policy forbids, so the bundle ships without them.
   '@deepseek-ai/dsh-web-frontend': ['dist', '!dist/**/*.map'],
+  // The Electron shell publishes its single main bundle; the sidecar payload
+  // it assembles at package time is an install artifact, never npm content.
+  '@deepseek-ai/dsh-desktop': ['lib/*.js'],
 }
 
 /** The subset of package.json fields this constraint check cares about. */

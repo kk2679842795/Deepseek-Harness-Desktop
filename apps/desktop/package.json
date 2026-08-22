@@ -1,0 +1,29 @@
+{
+  "name": "@deepseek-ai/dsh-desktop",
+  "description": "Electron desktop shell: spawns the harness web sidecar (`dsh --profile web`) on a loopback port and renders the shipped web UI in a desktop window",
+  "version": "0.1.0-rc.5",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "directory": "apps/desktop"
+  },
+  "type": "module",
+  "main": "lib/main.js",
+  "files": [
+    "lib/*.js"
+  ],
+  "productName": "DeepSeek Harness",
+  "author": "DeepSeek",
+  "scripts": {
+    "assemble:sidecar": "node scripts/assemble-sidecar.mjs",
+    "dist": "electron-builder --publish never"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^43.4.1",
+    "electron-builder": "^26.15.3"
+  }
+}

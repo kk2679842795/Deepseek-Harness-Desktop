@@ -38,7 +38,9 @@ mac:
   target:
     - dmg
   category: public.app-category.developer-tools
+  icon: build/icon.png
 linux:
   target:
     - AppImage
     - deb
+  icon: build/icon.png

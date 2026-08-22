@@ -34,6 +34,18 @@ pnpm run build
 pnpm dsh web
 ```
 
+### 桌面版应用
+
+仓库还提供桌面版（`apps/desktop`）：在插件化核心之上加一层 Electron 壳，harness 作为 sidecar 子进程运行，既有 Web UI 渲染进原生窗口。详见[桌面版指南](apps/desktop/README.md)。
+
+免安装的可执行版位于 `apps/desktop/release/win-unpacked`；要打包安装包可执行：
+
+```sh
+pnpm run build
+pnpm run assemble:desktop-sidecar
+pnpm --filter @deepseek-ai/dsh-desktop run dist
+```
+
 ## 社区与支持
 
 - 欢迎通过 [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions) 提交反馈或 bug 报告。

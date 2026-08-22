@@ -34,6 +34,21 @@ pnpm run build
 pnpm dsh web
 ```
 
+### Desktop app
+
+A desktop build ships as an Electron shell layered over the same plugin core
+(`apps/desktop`): the harness runs as a sidecar subprocess and the shipped Web UI
+renders in a native window. See the [Desktop app guide](apps/desktop/README.md).
+
+The unpacked ready-to-run build sits in `apps/desktop/release/win-unpacked`; to
+package installers run:
+
+```sh
+pnpm run build
+pnpm run assemble:desktop-sidecar
+pnpm --filter @deepseek-ai/dsh-desktop run dist
+```
+
 ## Community and support
 
 - Feel free to submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).

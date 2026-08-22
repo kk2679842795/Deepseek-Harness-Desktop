@@ -744,6 +744,7 @@
     "apps/desktop": {
       "entry": [
         "src/main.ts",
+        "src/preload.ts",
         "scripts/*.mjs",
         "tests/**/*.spec.ts"
       ],

@@ -3,17 +3,19 @@
  * start the harness sidecar (`dsh --profile web`) on a reserved loopback port,
  * wait for its readiness probe, then load the window over that origin. Owns
  * window lifecycle, external-link handoff, sidecar crash restart, and graceful
- * quit. The renderer is the shipped web UI and needs no Electron integration,
- * so no preload script is mounted; the native-dialog seam arrives with the
- * IPC carrier (see the desktop-shell Agent Note).
+ * quit. The renderer is the shipped web UI unchanged; a minimal preload bridge
+ * reports the in-app theme so the native window chrome follows it. The
+ * native-dialog seam arrives with the IPC carrier (see the desktop-shell Agent
+ * Note).
  * @module @deepseek-ai/dsh-desktop/main
  */
 
 import { createWriteStream } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { WriteStream } from 'node:fs'
-import { app, BrowserWindow, dialog, Menu, session, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, session, shell } from 'electron'
 import type { MenuItemConstructorOptions, WebContents } from 'electron'
 import { SidecarController } from './sidecar/controller.ts'
 import { planSidecarSpawn, SIDECAR_HOST } from './sidecar/paths.ts'
@@ -39,6 +41,12 @@ const RESTART_DELAY_MS = 1000
 const MAX_CONSECUTIVE_START_FAILURES = 3
 /** Default window size; the web UI is a desktop-scale layout. */
 const WINDOW_DEFAULT_SIZE = { width: 1440, height: 900 } as const
+/** Window background matching the web UI's dark base token. */
+const BG_DARK = '#151517'
+/** Window background matching the web UI's light base token. */
+const BG_LIGHT = '#ffffff'
+/** Directory of the running main bundle; the preload ships beside it. */
+const LIB_DIR = dirname(fileURLToPath(import.meta.url))
 
 /** Single controller instance for the whole application run. */
 const sidecar = new SidecarController()
@@ -199,6 +207,20 @@ function confineNavigation(contents: WebContents): void {
 }
 
 /**
+ * Project a renderer-resolved theme onto the native window chrome: the OS
+ * title-bar/menu-bar palette follows `nativeTheme`, and the window background
+ * matches the web UI's base token so theme toggles never flash a mismatched
+ * frame. The renderer owns the decision — this only mirrors it.
+ * @param theme - the theme the renderer reported (`dark` or `light`).
+ */
+function applyTheme(theme: 'dark' | 'light'): void {
+  const dark = theme === 'dark'
+  nativeTheme.themeSource = dark ? 'dark' : 'light'
+  const background = dark ? BG_DARK : BG_LIGHT
+  for (const window of BrowserWindow.getAllWindows()) window.setBackgroundColor(background)
+}
+
+/**
  * Create the application window over the sidecar origin.
  * @returns the created window.
  */
@@ -208,6 +230,12 @@ function createWindow(): BrowserWindow {
     height: WINDOW_DEFAULT_SIZE.height,
     show: false,
     title: 'DeepSeek Harness',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? BG_DARK : BG_LIGHT,
+    webPreferences: {
+      preload: join(LIB_DIR, 'preload.cjs'),
+      sandbox: true,
+      contextIsolation: true,
+    },
   })
   window.once('ready-to-show', () => { window.show() })
   confineNavigation(window.webContents)
@@ -281,6 +309,12 @@ async function boot(): Promise<void> {
   })
 
   await app.whenReady()
+
+  // The renderer resolves its own theme (preference + prefers-color-scheme)
+  // and reports the result; the shell mirrors it onto the native chrome.
+  ipcMain.on('dsh-desktop:theme', (_event, theme: unknown) => {
+    if (theme === 'dark' || theme === 'light') applyTheme(theme)
+  })
 
   // The app's own traffic never leaves the loopback, so the session bypasses
   // every proxy: a machine-level proxy (common on restricted networks) must not

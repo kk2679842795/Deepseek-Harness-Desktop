@@ -30,7 +30,7 @@ pnpm --filter @deepseek-ai/dsh-desktop run dist   # electron-builder: NSIS (win)
 
 ## 架构
 
-桌面壳维持 [desktop-shell Agent Note](../../.agents/notes/implemented/architecture/2026-08-22-desktop-shell-electron-sidecar.md) 记录的双进程模型：Electron 负责窗口与进程生命周期，harness sidecar 负责其余一切，窗口与 sidecar 之间的通信和浏览器完全一致——本机回环 HTTP/WebSocket。渲染器就是随包发布的 web UI，零改动——v1 不挂载 preload 脚本。会话数据落在 `$DSH_HOME`（默认 `~/.dsh`），与 CLI 共享同一份。
+桌面壳维持 [desktop-shell Agent Note](../../.agents/notes/implemented/architecture/2026-08-22-desktop-shell-electron-sidecar.md) 记录的双进程模型：Electron 负责窗口与进程生命周期，harness sidecar 负责其余一切，窗口与 sidecar 之间的通信和浏览器完全一致——本机回环 HTTP/WebSocket。渲染器就是随包发布的 web UI，零改动——一枚最小 preload 桥把应用内主题镜像到窗口背景，使其跟随主题切换（原生边框保持系统主题，这本来也正是 Web UI 默认 `system` 偏好所遵循的）。会话数据落在 `$DSH_HOME`（默认 `~/.dsh`），与 CLI 共享同一份。
 
 值得了解的行为细节：
 

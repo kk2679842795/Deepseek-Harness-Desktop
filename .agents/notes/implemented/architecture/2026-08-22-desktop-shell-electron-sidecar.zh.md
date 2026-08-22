@@ -12,7 +12,7 @@ Status: implemented
 
 ## Decision
 
-新增应用 `apps/desktop`（`@deepseek-ai/dsh-desktop`）：一个 Electron 壳，罩在未改动的 harness 之上。主进程预留空闲回环端口，把 `dsh --profile web --host 127.0.0.1 --port <port>` 作为子进程启动，轮询 `POST /api/host.describe`（一枚最小 `client-request` 信封）直到返回 2xx，才 `loadURL` 该源。渲染器就是随包发布的 web UI，零 Electron 集成 —— v1 不挂载 preload 脚本。现有包零改动；这个壳纯粹是新的客户端形态与分发外壳，遵循分层 note 的"apps 持有装配"规则。
+新增应用 `apps/desktop`（`@deepseek-ai/dsh-desktop`）：一个 Electron 壳，罩在未改动的 harness 之上。主进程预留空闲回环端口，把 `dsh --profile web --host 127.0.0.1 --port <port>` 作为子进程启动，轮询 `POST /api/host.describe`（一枚最小 `client-request` 信封）直到返回 2xx，才 `loadURL` 该源。渲染器就是随包发布的 web UI，零 Electron 集成 —— v1 不向页面暴露任何 API 面，但挂载了一枚最小 preload 桥，把应用内主题（`data-ds-dark-theme` body 属性）单向镜像到主进程，让窗口背景跟随它。壳从不触碰 `nativeTheme`，因为这会反向喂给渲染进程的 `prefers-color-scheme` 媒体查询并引发循环；原生边框保持系统主题。现有包零改动；这个壳纯粹是新的客户端形态与分发外壳，遵循分层 note 的"apps 持有装配"规则。
 
 ### 进程模型与生命周期
 

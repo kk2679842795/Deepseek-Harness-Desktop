@@ -30,7 +30,7 @@ pnpm --filter @deepseek-ai/dsh-desktop run dist   # electron-builder: NSIS (win)
 
 ## Architecture
 
-The shell keeps the two-process model of the [desktop-shell Agent Note](../../.agents/notes/implemented/architecture/2026-08-22-desktop-shell-electron-sidecar.md): Electron owns windows and process lifetime, the harness sidecar owns everything else, and the window talks to the sidecar over loopback HTTP/WebSocket exactly like a browser does. The renderer is the shipped web UI unchanged — no preload script is mounted in v1. Session data lives in `$DSH_HOME` (default `~/.dsh`), shared with the CLI.
+The shell keeps the two-process model of the [desktop-shell Agent Note](../../.agents/notes/implemented/architecture/2026-08-22-desktop-shell-electron-sidecar.md): Electron owns windows and process lifetime, the harness sidecar owns everything else, and the window talks to the sidecar over loopback HTTP/WebSocket exactly like a browser does. The renderer is the shipped web UI unchanged — a minimal preload bridge mirrors the in-app theme so the window background follows it (the native frame keeps the system theme, which is what the web UI's default `system` preference tracks anyway). Session data lives in `$DSH_HOME` (default `~/.dsh`), shared with the CLI.
 
 Behavior details worth knowing:
 

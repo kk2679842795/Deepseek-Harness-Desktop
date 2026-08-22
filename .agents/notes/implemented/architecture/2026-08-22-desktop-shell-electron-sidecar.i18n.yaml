@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-22-desktop-shell-electron-sidecar.md
-2026-08-22-desktop-shell-electron-sidecar.md: 63fc92d86df827f8d05439cf8611985d084334a9
-2026-08-22-desktop-shell-electron-sidecar.zh.md: 09dcf4f72fbc5d4a5d13b71cfa93e7c6ec2fe19c
+2026-08-22-desktop-shell-electron-sidecar.md: 207bec1466729e679da0e421b13b0d98bd7df688
+2026-08-22-desktop-shell-electron-sidecar.zh.md: 0cc875e2384d3d243225964ac56f25f42cd2b210

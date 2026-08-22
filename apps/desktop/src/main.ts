@@ -4,7 +4,7 @@
  * wait for its readiness probe, then load the window over that origin. Owns
  * window lifecycle, external-link handoff, sidecar crash restart, and graceful
  * quit. The renderer is the shipped web UI unchanged; a minimal preload bridge
- * reports the in-app theme so the native window chrome follows it. The
+ * reports the in-app theme so the window background follows it. The
  * native-dialog seam arrives with the IPC carrier (see the desktop-shell Agent
  * Note).
  * @module @deepseek-ai/dsh-desktop/main
@@ -15,7 +15,7 @@ import { mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { WriteStream } from 'node:fs'
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, session, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, session, shell } from 'electron'
 import type { MenuItemConstructorOptions, WebContents } from 'electron'
 import { SidecarController } from './sidecar/controller.ts'
 import { planSidecarSpawn, SIDECAR_HOST } from './sidecar/paths.ts'
@@ -207,16 +207,16 @@ function confineNavigation(contents: WebContents): void {
 }
 
 /**
- * Project a renderer-resolved theme onto the native window chrome: the OS
- * title-bar/menu-bar palette follows `nativeTheme`, and the window background
- * matches the web UI's base token so theme toggles never flash a mismatched
- * frame. The renderer owns the decision — this only mirrors it.
+ * Mirror the renderer's resolved theme onto the window background so a theme
+ * toggle never shows a mismatched frame while the page paints. The shell only
+ * writes the background color — it never touches `nativeTheme.themeSource`,
+ * which would feed the chosen theme back into the renderer's
+ * `prefers-color-scheme` media query and loop. The renderer owns the decision;
+ * this only mirrors the in-app theme.
  * @param theme - the theme the renderer reported (`dark` or `light`).
  */
 function applyTheme(theme: 'dark' | 'light'): void {
-  const dark = theme === 'dark'
-  nativeTheme.themeSource = dark ? 'dark' : 'light'
-  const background = dark ? BG_DARK : BG_LIGHT
+  const background = theme === 'dark' ? BG_DARK : BG_LIGHT
   for (const window of BrowserWindow.getAllWindows()) window.setBackgroundColor(background)
 }
 
@@ -230,7 +230,7 @@ function createWindow(): BrowserWindow {
     height: WINDOW_DEFAULT_SIZE.height,
     show: false,
     title: 'DeepSeek Harness',
-    backgroundColor: nativeTheme.shouldUseDarkColors ? BG_DARK : BG_LIGHT,
+    backgroundColor: BG_LIGHT,
     webPreferences: {
       preload: join(LIB_DIR, 'preload.cjs'),
       sandbox: true,
@@ -311,7 +311,7 @@ async function boot(): Promise<void> {
   await app.whenReady()
 
   // The renderer resolves its own theme (preference + prefers-color-scheme)
-  // and reports the result; the shell mirrors it onto the native chrome.
+  // and reports the result; the shell mirrors it onto the window background.
   ipcMain.on('dsh-desktop:theme', (_event, theme: unknown) => {
     if (theme === 'dark' || theme === 'light') applyTheme(theme)
   })

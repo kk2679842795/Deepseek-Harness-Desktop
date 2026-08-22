@@ -12,7 +12,7 @@ The constraints that shaped the problem: the harness requires Node `^22.19 || >=
 
 ## Decision
 
-A new application `apps/desktop` (`@deepseek-ai/dsh-desktop`) is an Electron shell over an unchanged harness: the main process reserves a free loopback port, spawns `dsh --profile web --host 127.0.0.1 --port <port>` as a child process, polls `POST /api/host.describe` (a minimal `client-request` envelope) until it answers 2xx, and only then `loadURL`s the origin. The renderer is the shipped web UI with zero Electron integration — no preload script in v1. Existing packages are untouched; the shell is purely a new client form and distribution shell, following the layering note's "apps hold the assemblies" rule.
+A new application `apps/desktop` (`@deepseek-ai/dsh-desktop`) is an Electron shell over an unchanged harness: the main process reserves a free loopback port, spawns `dsh --profile web --host 127.0.0.1 --port <port>` as a child process, polls `POST /api/host.describe` (a minimal `client-request` envelope) until it answers 2xx, and only then `loadURL`s the origin. The renderer is the shipped web UI with zero Electron integration — v1 exposes no API surface to the page, but does mount one minimal preload bridge that mirrors the in-app theme (a `data-ds-dark-theme` body attribute) to the main process so the window background follows it. The shell never touches `nativeTheme`, because that would feed the theme back into the renderer's `prefers-color-scheme` media query and loop; the native frame keeps the system theme. Existing packages are untouched; the shell is purely a new client form and distribution shell, following the layering note's "apps hold the assemblies" rule.
 
 ### Process model and lifecycle
 
